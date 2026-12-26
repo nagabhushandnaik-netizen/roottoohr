@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roottoo HR</title><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#077541">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--g:#077541;--y:#f2b61f;--bg:#f3f7f4;--ink:#17211c}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+h1,h2,.brand{font-family:'Bricolage Grotesque',system-ui;line-height:1.1}h1{font-size:clamp(2.2rem,6vw,4rem);margin:0 0 1rem}
+header{background:var(--g);color:#fff;padding:1rem 5vw;display:flex;justify-content:space-between;align-items:center}
+main{padding:2rem 5vw;max-width:1100px;margin:auto}[hidden]{display:none!important}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:3rem}
+dt{font-weight:700;border-top:2px solid var(--g);padding-top:.6rem}dd{margin:0 0 1rem}
+form{display:grid;gap:.6rem;align-content:start;margin-bottom:2rem}
+input,select,textarea,button{font:inherit;padding:.6rem;border:1px solid #9bb0a4;border-radius:6px;width:100%}
+button{background:var(--y);border-color:var(--y);color:var(--ink);font-weight:700;cursor:pointer;width:auto}
+nav{display:flex;gap:.4rem;overflow-x:auto;margin-bottom:1.5rem}nav button{background:none;border-color:#9bb0a4;white-space:nowrap}
+nav button[aria-current]{background:var(--g);color:#fff}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;background:#fff}td,th{padding:.6rem;border-bottom:1px solid #dde6e0;text-align:left}
+@media print{header,nav,form,button{display:none!important}}
+.brand{display:flex;align-items:center;gap:.6rem;font-size:1.5rem}
+.banner{grid-column:1/-1;min-height:360px;border-radius:14px;padding:clamp(1.2rem,4vw,3rem);color:#fff;background:#0c0c0c url(hero.jpg) right center/cover;display:flex;flex-direction:column;justify-content:center}
+.banner h1,.banner p{max-width:30rem}
+.photo{width:100%;height:220px;object-fit:cover;border-radius:10px;margin-bottom:1.5rem}
+.band{grid-column:1/-1;width:100%;height:200px;object-fit:cover;object-position:70% center;border-radius:14px}
+@media(max-width:700px){.banner{background-image:linear-gradient(#000b,#000b),url(hero.jpg)}}
+main{max-width:1280px}header img{background:#fff;border-radius:50%;padding:2px}
+#app{display:grid;grid-template-columns:230px minmax(0,1fr);gap:1.5rem;align-items:start}
+#nav{flex-direction:column;background:#063d25;padding:.8rem;border-radius:16px;margin:0;position:sticky;top:1rem}
+#nav button{width:100%;text-align:left;border:0;color:#dcefe4;padding:.8rem 1rem}#nav button:hover{background:#ffffff1a}
+#nav button[aria-current]{background:var(--y);color:var(--ink)}
+.panel{background:#fff;border-radius:16px;padding:clamp(1rem,3vw,2rem);min-height:70vh;border-top:6px solid var(--g)}.panel h2{margin-top:0;font-size:2rem}
+.panel th{background:#e4f1e9}
+.next{background:linear-gradient(120deg,#063d25,#077541);color:#fff;border-radius:14px;padding:1.5rem;margin-bottom:1.5rem}.next b{display:block;font:800 2rem 'Bricolage Grotesque',system-ui;color:var(--y)}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.8rem}
+.day{display:flex;gap:.8rem;align-items:center;background:var(--bg);border-radius:10px;padding:.8rem}
+.day time{min-width:58px;text-align:center;font-weight:800;color:var(--g);line-height:1.2}.day small{display:block;color:#4d5f55}
+.day.nat{background:#fdf1d0}.day.past{opacity:.5}
+@media(max-width:760px){#app{grid-template-columns:minmax(0,1fr)}#nav{flex-direction:row;position:static}#nav button{width:auto}}
+#nav button::before{content:attr(data-i);margin-right:.7rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem}
+.card{display:flex;flex-direction:column;align-items:flex-start;border:1px solid #dde6e0;border-radius:14px;padding:1.2rem;box-shadow:0 6px 18px #063d2514}
+.card h3{margin:0 0 .5rem;font-size:1rem;color:var(--g)}.card>b{font-size:1.8rem}.card p{margin:.2rem 0 .6rem}.card button{margin-top:auto}
+</style></head><body>
+<header><span class="brand"><img src="icon-192.png" alt="Roottoo Innovation" width="56" height="56">HR</span><button id="out" hidden>Sign out</button></header>
+<main>
+<section id="land" class="hero"><div class="banner"><h1>Your whole workday, from punch-in to payslip</h1><p>The free staff portal for the Roottoo Innovation team. Add it to your phone’s home screen and use it like an app.</p></div>
+<div><img class="photo" src="team.jpg" alt="People working at a row of computers"><dl><dt>Attendance and leave</dt><dd>Punch in with your location, apply for leave and track approval.</dd>
+<dt>Payslips</dt><dd>See each month’s pay and print it.</dd>
+<dt>Help and news</dt><dd>Raise HR queries and read company announcements.</dd></dl></div>
+<form id="auth"><h2>Sign in</h2><input name="name" placeholder="Full name (new accounts only)">
+<input name="email" type="email" placeholder="Work email" required><input name="password" type="password" minlength="8" placeholder="Password" required>
+<button value="in">Sign in</button><button value="up">Create account</button><p id="msg" role="status"></p></form><img class="band" src="band.jpg" alt=""></section>
+<section id="app" hidden><nav id="nav"></nav><div class="panel"><h2 id="title"></h2><div id="view"></div></div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script><script src="app.js"></script></body></html>
