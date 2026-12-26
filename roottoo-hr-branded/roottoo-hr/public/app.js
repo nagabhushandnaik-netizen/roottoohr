@@ -2,11 +2,44 @@ const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const time = t => t ? new Date(t).toLocaleTimeString('en-IN', {timeZone:'Asia/Kolkata', hour:'2-digit', minute:'2-digit'}) : '';
-let me, staff = [], tab = 'Attendance';
-const who = ['Employee', r => r.profiles?.name];
+let me, staff = [], tab = 'Home';
+const who = ['Employee', r => r.profiles?.name || r.profiles?.email];
+// Karnataka 2027: general holidays plus a few fixed or weekend dates. N = national holiday
+const holidays = `01-15 Makara Sankranti
+01-26 Republic Day N
+03-06 Maha Shivaratri
+03-10 Ramzan (Id-ul-Fitr)
+03-26 Good Friday
+04-07 Ugadi
+04-14 Dr B.R. Ambedkar Jayanti
+05-01 May Day
+05-17 Bakrid
+06-16 Last day of Muharram
+08-15 Independence Day N
+09-04 Varasiddhi Vinayaka Vrata
+09-29 Mahalaya Amavasya
+10-02 Gandhi Jayanti N
+10-09 Mahanavami / Ayudha Puja
+10-10 Vijayadashami
+10-15 Valmiki Jayanti
+10-28 Naraka Chaturdashi
+10-30 Deepavali
+11-01 Kannada Rajyotsava
+11-16 Kanakadasa Jayanti
+12-25 Christmas`.split('\n').map(l => ({date:'2027-'+l.slice(0,5), name:l.slice(6).replace(/ N$/,''), nat:l.endsWith(' N')}));
+
+function showHolidays() {
+ const today = new Date().toLocaleDateString('en-CA', {timeZone:'Asia/Kolkata'});
+ const f = (d,o) => new Date(d+'T00:00:00Z').toLocaleDateString('en-IN', {...o, timeZone:'UTC'});
+ const next = holidays.find(h => h.date >= today);
+ $('#view').innerHTML = (next ? `<div class="next">Next holiday<b>${next.name}</b>${f(next.date,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}, ${Math.round((Date.parse(next.date)-Date.parse(today))/864e5)} days to go</div>` : '') +
+  `<div class="days">${holidays.map(h => `<div class="day ${h.nat?'nat':''} ${h.date<today?'past':''}"><time>${f(h.date,{day:'numeric',month:'short'})}</time><div>${h.name}<small>${f(h.date,{weekday:'long'})}${h.nat?', national holiday':''}</small></div></div>`).join('')}</div>
+  <p>Based on the Karnataka government list for 2027. Festival dates tied to moon sighting can change, and HR decides which days the company observes.</p>`;
+}
 
 // cols: what is listed; form: [field, label, type or options]; admin: who may add
 const pages = {
+ Home:{},
  Attendance:{t:'attendance', cols:[who,['Date',r=>r.day],['In',r=>time(r.in_at)],['Out',r=>time(r.out_at)],['Location',r=>r.lat&&`${r.lat.toFixed(4)}, ${r.lng.toFixed(4)}`]]},
  Leave:{t:'leaves', cols:[who,['Type',r=>r.type],['From',r=>r.from_date],['To',r=>r.to_date],['Reason',r=>r.reason],['Status',r=>r.status]],
   form:[['type','Leave type',['Casual','Sick','Earned','Comp off']],['from_date','From','date'],['to_date','To','date'],['reason','Reason','text']]},
@@ -15,6 +48,7 @@ const pages = {
  Helpdesk:{t:'tickets', cols:[who,['Subject',r=>r.subject],['Details',r=>r.details],['Reply',r=>r.reply],['Status',r=>r.status]],
   form:[['subject','Subject','text'],['details','Details','text']]},
  News:{t:'announcements', admin:true, cols:[['Title',r=>r.title],['Message',r=>r.body]], form:[['title','Title','text'],['body','Message','text']]},
+ Holidays:{},
  People:{t:'profiles', cols:[['Code',r=>r.emp_code],['Name',r=>r.name],['Email',r=>r.email],['Department',r=>r.department],['Designation',r=>r.designation],['Phone',r=>r.phone],['Active',r=>r.active?'Yes':'No']]}
 };
 
@@ -31,8 +65,10 @@ async function show(name) {
  tab = name; const p = pages[name], admin = me.role === 'admin';
  $('#title').textContent = name;
  [...$('#nav').children].forEach(b => b.toggleAttribute('aria-current', b.textContent === name));
+ if (name === 'Holidays') return showHolidays();
+ if (name === 'Home') return showHome();
  const join = p.t !== 'profiles' && p.t !== 'announcements';
- let q = db.from(p.t).select(join ? '*, profiles(name)' : '*');
+ let q = db.from(p.t).select(join ? '*, profiles(name,email)' : '*');
  q = p.t === 'profiles' ? q.order('name') : q.order('id', {ascending:false});
  const {data, error} = await q.limit(200);
  if (tab !== name) return;
@@ -65,6 +101,29 @@ async function show(name) {
  });
 }
 
+async function showHome() {
+ const today = new Date().toLocaleDateString('en-CA', {timeZone:'Asia/Kolkata'});
+ const [att, leave, pay, news] = await Promise.all([
+  db.from('attendance').select().eq('user_id', me.id).eq('day', today),
+  db.from('leaves').select('id').eq('status', 'Pending'),
+  db.from('payslips').select().eq('user_id', me.id).order('month', {ascending:false}).limit(1),
+  db.from('announcements').select().order('id', {ascending:false}).limit(3)]);
+ if (tab !== 'Home') return;
+ const failed = [att, leave, pay, news].find(r => r.error);
+ if (failed) return $('#view').textContent = failed.error.message;
+ const a = att.data[0], p = pay.data[0];
+ const card = (title, body, go) => `<div class="card"><h3>${title}</h3>${body}<button data-go="${go}">Open ${go.toLowerCase()}</button></div>`;
+ $('#title').textContent = `Welcome, ${me.name || me.email}`;
+ $('#view').innerHTML = `<div class="cards">
+  ${card('Today', `<b>${a ? time(a.in_at) : 'Not punched in'}</b><p>${a?.out_at ? 'Punched out at ' + time(a.out_at) : a ? 'You are punched in' : 'Start your day from Attendance'}</p>`, 'Attendance')}
+  ${card('Pending leave', `<b>${leave.data.length}</b><p>${me.role === 'admin' ? 'Requests waiting for approval' : 'Your requests awaiting approval'}</p>`, 'Leave')}
+  ${card('Latest payslip', `<b>${p ? '₹' + Number(p.net).toLocaleString('en-IN') : 'None yet'}</b><p>${p ? 'Net pay for ' + esc(p.month) : 'HR has not added one'}</p>`, 'Payslips')}
+  ${card('Upcoming holidays', holidays.filter(h => h.date >= today).slice(0,3).map(h => `<p>${h.date.split('-').reverse().join('-')}: ${h.name}</p>`).join('') || '<p>None listed</p>', 'Holidays')}
+  ${card('Announcements', news.data.map(n => `<p>${esc(n.title)}</p>`).join('') || '<p>No announcements yet</p>', 'News')}
+ </div>`;
+ $('#view').querySelectorAll('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
+}
+
 async function start() {
  const {data:{session}} = await db.auth.getSession();
  if (!session) return;
@@ -73,7 +132,7 @@ async function start() {
  if (!me?.active) return $('#msg').textContent = 'Your account is waiting for HR to activate it.', $('#out').hidden = false;
  $('#land').hidden = true; $('#app').hidden = $('#out').hidden = false;
  staff = (await db.from('profiles').select().order('name')).data || [];
- $('#nav').innerHTML = Object.keys(pages).map(n=>`<button>${n}</button>`).join('');
+ $('#nav').innerHTML = Object.keys(pages).map(n=>`<button data-i="${{Home:'🏠',Attendance:'🕘',Leave:'🌴',Payslips:'💰',Helpdesk:'🎧',News:'📢',Holidays:'🎉',People:'👥'}[n]}">${n}</button>`).join('');
  [...$('#nav').children].forEach(b => b.onclick = () => show(b.textContent));
  show(tab);
 }
