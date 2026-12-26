@@ -160,5 +160,11 @@ $('#auth').onsubmit = async e => {
  $('#msg').textContent = up ? 'Account created. Ask HR to activate it.' : '';
  start();
 };
-$('#out').onclick = async () => { await db.auth.signOut(); location.reload(); };
+$('#out').onclick = async () => {
+ $('#out').disabled = true;
+ // Do not wait more than 2 seconds for the server, then clear this device's session
+ await Promise.race([db.auth.signOut({scope:'local'}).catch(() => {}), new Promise(r => setTimeout(r, 2000))]);
+ Object.keys(localStorage).filter(k => k.startsWith('sb-')).forEach(k => localStorage.removeItem(k));
+ location.reload();
+};
 start();
