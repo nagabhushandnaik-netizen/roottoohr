@@ -40,7 +40,7 @@ function showHolidays() {
 // cols: what is listed; form: [field, label, type or options]; admin: who may add
 const pages = {
  Home:{},
- Attendance:{t:'attendance', cols:[who,['Date',r=>r.day],['In',r=>time(r.in_at)],['Out',r=>time(r.out_at)],['Location',r=>r.lat&&`${r.lat.toFixed(4)}, ${r.lng.toFixed(4)}`]]},
+ Attendance:{t:'attendance', cols:[who,['Date',r=>r.day],['Work type',r=>r.mode||'Not set'],['In',r=>time(r.in_at)],['Out',r=>time(r.out_at)],['Location',r=>r.lat&&`${r.lat.toFixed(4)}, ${r.lng.toFixed(4)}`]]},
  Leave:{t:'leaves', cols:[who,['Type',r=>r.type],['From',r=>r.from_date],['To',r=>r.to_date],['Reason',r=>r.reason],['Status',r=>r.status]],
   form:[['type','Leave type',['Casual','Sick','Earned','Comp off']],['from_date','From','date'],['to_date','To','date'],['reason','Reason','text']]},
  Payslips:{t:'payslips', admin:true, cols:[who,['Month',r=>r.month],['Gross ₹',r=>r.gross],['Deductions ₹',r=>r.deductions],['Net ₹',r=>r.net]],
@@ -61,6 +61,14 @@ const field = ([n,label,type]) => {
 };
 const done = ({error}) => error ? alert(error.message) : show(tab);
 
+function punchBox(data) {
+ const today = new Date().toLocaleDateString('en-CA', {timeZone:'Asia/Kolkata'});
+ const mine = data.find(r => r.user_id === me.id && r.day === today);
+ if (mine?.out_at) return '<p>You have punched in and out for today.</p>';
+ if (mine) return `<p>Punched in at ${time(mine.in_at)} (${esc(mine.mode || 'work type not set')})</p><p><button id="punch">Punch out</button></p>`;
+ return `<form><label>Work type<select id="mode">${['Work from office','Work from home','On duty','Client location','Leave'].map(m => `<option>${m}</option>`).join('')}</select></label><button type="button" id="punch">Punch in</button></form>`;
+}
+
 async function show(name) {
  tab = name; const p = pages[name], admin = me.role === 'admin';
  $('#title').textContent = name;
@@ -80,14 +88,21 @@ async function show(name) {
   name==='Helpdesk' && r.status==='Open' ? `<button data-id="${r.id}" data-a="reply">Reply and close</button>` :
   name==='People' ? `<button data-id="${r.id}" data-a="edit">Edit</button> <button data-id="${r.id}" data-a="toggle">${r.active?'Deactivate':'Activate'}</button>` : '';
  $('#view').innerHTML =
-  (name==='Attendance' ? '<p><button id="punch">Punch in / out</button></p>' : '') +
+  (name==='Attendance' ? punchBox(data) : '') +
   (p.form && (!p.admin || admin) ? `<form id="add">${p.form.map(field).join('')}<button>Save</button></form>` : '') +
   (name==='Payslips' ? '<p><button onclick="print()">Print</button></p>' : '') +
   (data.length ? `<div class="scroll"><table><tr>${p.cols.map(c=>`<th>${c[0]}</th>`).join('')}<th></th></tr>${data.map(r=>`<tr>${p.cols.map(c=>`<td>${esc(c[1](r))}</td>`).join('')}<td>${action(r)}</td></tr>`).join('')}</table></div>` : '<p>No records yet.</p>');
 
  $('#add')?.addEventListener('submit', async e => { e.preventDefault(); done(await db.from(p.t).insert(Object.fromEntries(new FormData(e.target)))); });
- $('#punch')?.addEventListener('click', () => {
-  const go = async c => done(await db.rpc('punch', {p_lat:c?.latitude ?? null, p_lng:c?.longitude ?? null}));
+ $('#mode')?.addEventListener('change', e => {
+  $('#punch').textContent = e.target.value === 'Leave' ? 'Apply for leave' : 'Punch in';
+ });
+ $('#punch')?.addEventListener('click', e => {
+  const mode = $('#mode')?.value;
+  if (mode === 'Leave') return show('Leave');
+  if (!mode && !confirm('Punch out for today?')) return;
+  e.target.disabled = true;
+  const go = async c => done(await db.rpc('punch', {p_lat:c?.latitude ?? null, p_lng:c?.longitude ?? null, p_mode:mode || null}));
   navigator.geolocation.getCurrentPosition(x => go(x.coords), () => go(), {timeout:8000});
  });
  $('#view').querySelectorAll('[data-a]').forEach(b => b.onclick = async () => {
