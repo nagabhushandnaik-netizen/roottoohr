@@ -20,6 +20,23 @@ function calc(i) {
  const tds = Math.round(incomeTax(full * 12, i.regime, i.other + (i.regime === 'old' ? 2500 * (full >= 25000) : 0)) / 12);
  return {earn, gross, auto:{'Provident Fund':pf, 'ESI':esiOn ? Math.ceil(gross * .0075) : 0, 'Professional Tax':pt, 'Income Tax (TDS)':tds}, employer:{PF:pf, ESI:esiOn ? Math.ceil(gross * .0325) : 0}};
 }
+// Salary structure used to split CTC. Change these to match company policy.
+const BASIC = 0.5;       // Basic as a share of monthly gross
+const HRA = 0.4;         // HRA as a share of Basic
+const GRATUITY = 0.0481; // share of Basic counted inside CTC; use 0 if CTC excludes gratuity
+
+// Finds the highest monthly gross whose total employer cost fits within CTC / 12
+function fromCtc(ctc, opts) {
+ const split = g => { const b = Math.round(g * BASIC), h = Math.round(b * HRA); return [b, h, g - b - h]; };
+ const cost = g => {
+  const [b, h, sp] = split(g);
+  const c = calc({...opts, lop:0, earn:[{name:'Basic', amt:b}, {name:'HRA', amt:h}, {name:'Special Allowance', amt:sp}]});
+  return g + c.employer.PF + c.employer.ESI + b * GRATUITY;
+ };
+ let low = 0, high = Math.floor(ctc / 12);
+ while (low < high) { const mid = Math.ceil((low + high) / 2); if (cost(mid) <= ctc / 12) low = mid; else high = mid - 1; }
+ return split(low);
+}
 const rs = n => '₹' + Number(n).toLocaleString('en-IN');
 const INFO = [['ename','Employee name'],['code','Employee code'],['uan','UAN'],['doj','Date of joining','date'],['pan','PAN number'],['dept','Department'],['bank','Bank name'],['acct','Bank account number'],['leave','Leave balance']];
 const inp = (n, l, type = 'text', v = '') => `<label>${l}<input name="${n}" type="${type}" value="${esc(v)}" ${type === 'number' ? 'min="0" step="0.5"' : ''}></label>`;
@@ -53,7 +70,7 @@ async function showPayslips() {
   <h3>Pay period</h3>${inp('period','Month','month',now)}${inp('lop','Loss of pay days','number',0)}
   <label>Tax regime<select name="regime"><option value="new">New regime</option><option value="old">Old regime</option></select></label>${inp('other','Old regime only: yearly exemptions and deductions (₹)','number',0)}
   <label><input type="checkbox" name="pf" checked style="width:auto"> Provident Fund applies</label><label><input type="checkbox" name="esi" checked style="width:auto"> ESI applies (within wage limit)</label>
-  <h3>Monthly earnings (full month)</h3><div id="earns">${line('e','Basic')}${line('e','HRA')}${line('e','Special Allowance')}</div><button type="button" data-add="e">+ Add earning</button>
+  <h3>Salary</h3>${inp('ctc','Annual CTC (₹). Fills earnings and deductions automatically','number')}<h3>Monthly earnings (full month)</h3><div id="earns">${line('e','Basic')}${line('e','HRA')}${line('e','Special Allowance')}</div><button type="button" data-add="e">+ Add earning</button>
   <h3>Deductions (auto-calculated, editable)</h3><div id="deds">${['Provident Fund','ESI','Professional Tax','Income Tax (TDS)'].map(n => line('auto', n, 0)).join('')}</div><button type="button" data-add="d">+ Add deduction</button>
   <div class="next" id="sum"></div><button>Generate and save payslip</button> <button type="reset">Reset</button></form>` : '') +
   (data.length ? `<div class="scroll"><table><tr><th>Employee</th><th>Month</th><th>Net pay</th><th></th></tr>${data.map((r, i) => `<tr><td>${esc(r.profiles?.name || r.profiles?.email)}</td><td>${esc(r.month)}</td><td>${rs(r.net)}</td><td>${r.details ? `<button data-slip="${i}">View slip</button>` : ''}</td></tr>`).join('')}</table></div>` : '<p>No payslips yet.</p>') + '<div id="slip"></div>';
@@ -65,6 +82,13 @@ async function showPayslips() {
   const f = Object.fromEntries(new FormData(form)), period = f.period || now;
   const read = sel => [...form.querySelectorAll(sel)].map(l => ({name:l.querySelector('.n').value, amt:+l.querySelector('.a').value || 0, el:l.querySelector('.a')}));
   const [y, m] = period.split('-');
+  const ctc = +f.ctc || 0, boxes = [...form.querySelectorAll('#earns .line .a')].slice(0, 3);
+  boxes.forEach(x => x.readOnly = ctc > 0);
+  if (ctc > 0) {
+   const parts = fromCtc(ctc, {period, days:new Date(y, m, 0).getDate(), pf:!!f.pf, esi:!!f.esi, regime:f.regime, other:+f.other || 0});
+   boxes.forEach((x, n) => x.value = parts[n]);
+  }
+  if (e?.target.name === 'ctc') form.querySelectorAll('[data-edited]').forEach(x => delete x.dataset.edited);
   const i = {...f, period, days:new Date(y, m, 0).getDate(), lop:+f.lop || 0, other:+f.other || 0, pf:!!f.pf, esi:!!f.esi, earn:read('#earns .line')};
   const c = calc(i);
   read('[data-k="auto"]').forEach(d => { if (!d.el.dataset.edited) d.el.value = c.auto[d.name]; });
@@ -77,6 +101,7 @@ async function showPayslips() {
  const prefill = () => {
   const s = staff.find(x => x.id === form.user_id.value), old = data.find(r => r.user_id === s?.id && r.details)?.details;
   INFO.forEach(([k]) => form[k].value = old?.[k] || ({ename:s?.name, code:s?.emp_code, dept:s?.department})[k] || '');
+  form.ctc.value = old?.ctc || '';
   update();
  };
  form.addEventListener('input', update);
