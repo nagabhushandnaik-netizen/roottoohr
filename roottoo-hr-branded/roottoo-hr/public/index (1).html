@@ -1,0 +1,114 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Roottoo HR</title><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#ffffff">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--g:#077541;--y:#f2b61f;--bg:#f3f7f4;--ink:#17211c}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+h1,h2,.brand{font-family:'Bricolage Grotesque',system-ui;line-height:1.1}h1{font-size:clamp(2.2rem,6vw,4rem);margin:0 0 1rem}
+header{background:var(--g);color:#fff;padding:1rem 5vw;display:flex;justify-content:space-between;align-items:center}
+main{padding:2rem 5vw;max-width:1100px;margin:auto}[hidden]{display:none!important}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:3rem}
+dt{font-weight:700;border-top:2px solid var(--g);padding-top:.6rem}dd{margin:0 0 1rem}
+form{display:grid;gap:.6rem;align-content:start;margin-bottom:2rem}
+input,select,textarea,button{font:inherit;padding:.6rem;border:1px solid #9bb0a4;border-radius:6px;width:100%}
+button{background:var(--y);border-color:var(--y);color:var(--ink);font-weight:700;cursor:pointer;width:auto}
+nav{display:flex;gap:.4rem;overflow-x:auto;margin-bottom:1.5rem}nav button{background:none;border-color:#9bb0a4;white-space:nowrap}
+nav button[aria-current]{background:var(--g);color:#fff}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;background:#fff}td,th{padding:.6rem;border-bottom:1px solid #dde6e0;text-align:left}
+@media print{header,nav,form,button{display:none!important}}
+.brand{display:flex;align-items:center;gap:.6rem;font-size:1.5rem}
+.banner{grid-column:1/-1;min-height:360px;border-radius:14px;padding:clamp(1.2rem,4vw,3rem);color:#fff;background:#0c0c0c url(hero.jpg) right center/cover;display:flex;flex-direction:column;justify-content:center}
+.banner h1,.banner p{max-width:30rem}
+.photo{width:100%;height:220px;object-fit:cover;border-radius:10px;margin-bottom:1.5rem}
+.band{grid-column:1/-1;width:100%;height:200px;object-fit:cover;object-position:70% center;border-radius:14px}
+@media(max-width:700px){.banner{background-image:linear-gradient(#000b,#000b),url(hero.jpg)}}
+main{max-width:1280px}header img{background:#fff;border-radius:50%;padding:2px}
+#app{display:grid;grid-template-columns:230px minmax(0,1fr);gap:1.5rem;align-items:start}
+#nav{flex-direction:column;background:#063d25;padding:.8rem;border-radius:16px;margin:0;position:sticky;top:1rem}
+#nav button{width:100%;text-align:left;border:0;color:#dcefe4;padding:.8rem 1rem}#nav button:hover{background:#ffffff1a}
+#nav button[aria-current]{background:var(--y);color:var(--ink)}
+.panel{background:#fff;border-radius:16px;padding:clamp(1rem,3vw,2rem);min-height:70vh;border-top:6px solid var(--g)}.panel h2{margin-top:0;font-size:2rem}
+.panel th{background:#e4f1e9}
+.next{background:linear-gradient(120deg,#063d25,#077541);color:#fff;border-radius:14px;padding:1.5rem;margin-bottom:1.5rem}.next b{display:block;font:800 2rem 'Bricolage Grotesque',system-ui;color:var(--y)}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.8rem}
+.day{display:flex;gap:.8rem;align-items:center;background:var(--bg);border-radius:10px;padding:.8rem}
+.day time{min-width:58px;text-align:center;font-weight:800;color:var(--g);line-height:1.2}.day small{display:block;color:#4d5f55}
+.day.nat{background:#fdf1d0}.day.past{opacity:.5}
+@media(max-width:760px){#app{grid-template-columns:minmax(0,1fr)}#nav{flex-direction:row;position:static}#nav button{width:auto}}
+#nav button::before{content:attr(data-i);margin-right:.7rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem}
+.card{display:flex;flex-direction:column;align-items:flex-start;border:1px solid #dde6e0;border-radius:14px;padding:1.2rem;box-shadow:0 6px 18px #063d2514}
+.card h3{margin:0 0 .5rem;font-size:1rem;color:var(--g)}.card>b{font-size:1.8rem}.card p{margin:.2rem 0 .6rem}.card button{margin-top:auto}
+.line{display:grid;grid-template-columns:2fr 1fr;gap:.5rem;margin-bottom:.5rem}
+.sheet{border:1px solid #9bb0a4;padding:1.5rem;margin:1.5rem 0;background:#fff}
+@media print{body *{visibility:hidden}.sheet,.sheet *{visibility:visible}.sheet{position:absolute;left:0;top:0;width:100%;border:0}}
+</style><style>/* light theme */
+:root{--g:#1f8a5b;--y:#cdeedb;--bg:#f7fbf9;--ink:#24332c}
+header{background:#fff;color:var(--g);border-bottom:1px solid #dcebe3}header img{background:none}
+button{border-color:#a9dcc1;color:#12573a}button:hover{background:#b9e6cd}
+#nav{background:#fff;border:1px solid #dcebe3}#nav button{background:none;border:0;color:#3d5248}#nav button:hover{background:#f0f8f4}
+#nav button[aria-current]{background:#dff3e8;color:#12573a}
+.panel{border-top-color:#a9dcc1;box-shadow:0 2px 12px #1f8a5b12}.panel th{background:#eef8f3}
+.next{background:linear-gradient(120deg,#e3f5ec,#eaf4fd);color:var(--ink)}.next b{color:#17704a}
+.card{background:#fbfefd;box-shadow:none}.day.nat{background:#fff5da}
+</style><style>/* polish */
+body{background:linear-gradient(180deg,#eef8f3,#f8fbfd 40%) fixed}
+header{box-shadow:0 2px 10px #1f8a5b14;padding:.6rem 4vw}
+#nav,.panel{box-shadow:0 8px 24px #1f8a5b14}
+#nav button[aria-current]{background:#1f8a5b;color:#fff}
+button{background:#1f8a5b;border-color:#1f8a5b;color:#fff;border-radius:10px}button:hover{background:#17704a}
+nav button,nav button:hover{color:#24332c}
+.card{border:0;border-top:4px solid #1f8a5b;box-shadow:0 6px 18px #24332c12;background:#fff}
+.cards .card:nth-child(2){border-color:#e9a23b;background:#fffaf0}
+.cards .card:nth-child(3){border-color:#3b82c4;background:#f3f9ff}
+.cards .card:nth-child(4){border-color:#d9668b;background:#fff5f8}
+.cards .card:nth-child(5){border-color:#8566c9;background:#f8f5ff}
+.card button{background:#fff;color:#17704a;border:1px solid #a9dcc1}.card button:hover{background:#e3f5ec}
+input,select{border-color:#cfe0d7;border-radius:10px;background:#fff}input:focus,select:focus{outline:2px solid #1f8a5b}
+</style><style>/* mobile */
+@media screen and (max-width:760px){
+header{position:sticky;top:0;z-index:5;padding:.4rem .8rem}header img{width:44px;height:44px}header button{padding:.4rem .8rem}
+main,main:has(#app:not([hidden])){padding:.8rem .8rem calc(96px + env(safe-area-inset-bottom))}
+#app{display:block}.panel{padding:1rem;min-height:0}.panel h2{font-size:1.4rem;overflow-wrap:anywhere}
+#nav{position:fixed;top:auto;left:0;right:0;bottom:0;z-index:6;display:flex;flex-direction:row;gap:0;margin:0;border-radius:16px 16px 0 0;padding:.3rem .3rem calc(.3rem + env(safe-area-inset-bottom));overflow-x:auto}
+#nav button{flex:0 0 auto;min-width:72px;width:auto;text-align:center;font-size:.72rem;padding:.4rem .5rem}
+#nav button::before{display:block;margin:0;font-size:1.3rem}
+.cards{grid-template-columns:1fr 1fr;gap:.6rem}.card{padding:.8rem}.card>b{font-size:1.3rem}.card button{width:100%;font-size:.85rem;padding:.5rem}
+.cards .card:nth-child(n+4){grid-column:1/-1}
+form button,#punch{width:100%;min-height:48px}
+.scroll table,.scroll tbody,.scroll tr,.scroll td{display:block}.scroll table{background:none}
+.scroll tr:first-child{display:none}
+.scroll tr{background:#fff;border:1px solid #dcebe3;border-radius:12px;margin-bottom:.7rem;padding:.3rem .8rem}
+.scroll td{display:flex;justify-content:space-between;gap:1rem;text-align:right;overflow-wrap:anywhere;padding:.4rem 0}
+.scroll td::before{content:attr(data-l);font-weight:700;text-align:left;color:#1f8a5b}
+.scroll td:empty{display:none}
+.banner{min-height:220px}.photo,.band{display:none}.hero{gap:1.2rem}h1{font-size:2rem}
+}
+</style><style>/* drawer */
+#menu{display:none}
+@media screen and (max-width:760px){
+header{justify-content:flex-start;gap:.6rem}header #out{margin-left:auto}
+#menu{font-size:1.2rem}
+body:has(#app:not([hidden])) #menu{display:block;padding:.4rem .7rem}
+main,main:has(#app:not([hidden])){padding:.8rem}
+#nav{top:0;bottom:0;right:auto;width:240px;max-width:80vw;flex-direction:column;border-radius:0 16px 16px 0;padding:1rem .6rem;overflow-y:auto;transform:translateX(-105%);visibility:hidden;transition:.2s}
+body.open #nav{transform:none;visibility:visible;box-shadow:0 0 0 100vmax #0006}
+#nav button{min-width:0;width:100%;text-align:left;font-size:1rem;padding:.8rem 1rem}
+#nav button::before{display:inline;margin-right:.7rem;font-size:1.1rem}
+}
+</style></head><body>
+<header><button id="menu" aria-label="Open menu">☰</button><span class="brand"><img src="icon-192.png" alt="Roottoo Innovation" width="56" height="56">HR</span><button id="out" hidden>Sign out</button></header>
+<main>
+<section id="land" class="hero"><div class="banner"><h1>Your whole workday, from punch-in to payslip</h1><p>The free staff portal for the Roottoo Innovation team. Add it to your phone’s home screen and use it like an app.</p></div>
+<div><img class="photo" src="team.jpg" alt="People working at a row of computers"><dl><dt>Attendance and leave</dt><dd>Punch in with your location, apply for leave and track approval.</dd>
+<dt>Payslips</dt><dd>See each month’s pay and print it.</dd>
+<dt>Help and news</dt><dd>Raise HR queries and read company announcements.</dd></dl></div>
+<form id="auth"><h2>Sign in</h2><input name="name" placeholder="Full name (new accounts only)">
+<input name="email" type="email" placeholder="Work email" required><input name="password" type="password" minlength="8" placeholder="Password" required>
+<button value="in">Sign in</button><button value="up">Create account</button><p id="msg" role="status"></p></form><img class="band" src="band.jpg" alt=""></section>
+<section id="app" hidden><nav id="nav"></nav><div class="panel"><h2 id="title"></h2><div id="view"></div></div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script><script src="payslip.js"></script><script src="app.js"></script><script>new MutationObserver(()=>document.querySelectorAll('.scroll table').forEach(t=>{const h=[...t.rows[0].cells].map(c=>c.textContent);[...t.rows].slice(1).forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]))})).observe(document.getElementById('view'),{childList:true,subtree:true})</script>
+<script>document.addEventListener('click',e=>{if(e.target.id==='menu')document.body.classList.toggle('open');else document.body.classList.remove('open')})</script>
+</body></html>
