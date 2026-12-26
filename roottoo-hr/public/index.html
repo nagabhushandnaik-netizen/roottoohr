@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roottoo HR</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#14432f">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--g:#14432f;--y:#f2b61f;--bg:#f3f7f4;--ink:#17211c}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+h1,h2,.brand{font-family:'Bricolage Grotesque',system-ui;line-height:1.1}h1{font-size:clamp(2.2rem,6vw,4rem);margin:0 0 1rem}
+header{background:var(--g);color:#fff;padding:1rem 5vw;display:flex;justify-content:space-between;align-items:center}
+main{padding:2rem 5vw;max-width:1100px;margin:auto}[hidden]{display:none!important}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:3rem}
+dt{font-weight:700;border-top:2px solid var(--g);padding-top:.6rem}dd{margin:0 0 1rem}
+form{display:grid;gap:.6rem;align-content:start;margin-bottom:2rem}
+input,select,textarea,button{font:inherit;padding:.6rem;border:1px solid #9bb0a4;border-radius:6px;width:100%}
+button{background:var(--y);border-color:var(--y);color:var(--ink);font-weight:700;cursor:pointer;width:auto}
+nav{display:flex;gap:.4rem;overflow-x:auto;margin-bottom:1.5rem}nav button{background:none;border-color:#9bb0a4;white-space:nowrap}
+nav button[aria-current]{background:var(--g);color:#fff}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;background:#fff}td,th{padding:.6rem;border-bottom:1px solid #dde6e0;text-align:left}
+@media print{header,nav,form,button{display:none!important}}
+</style></head><body>
+<header><span class="brand">Roottoo Innovation HR</span><button id="out" hidden>Sign out</button></header>
+<main>
+<section id="land" class="hero"><div><h1>Your whole workday, from punch-in to payslip</h1>
+<p>The free staff portal for the Roottoo Innovation team. Add it to your phone’s home screen and use it like an app.</p>
+<dl><dt>Attendance and leave</dt><dd>Punch in with your location, apply for leave and track approval.</dd>
+<dt>Payslips</dt><dd>See each month’s pay and print it.</dd>
+<dt>Help and news</dt><dd>Raise HR queries and read company announcements.</dd></dl></div>
+<form id="auth"><h2>Sign in</h2><input name="name" placeholder="Full name (new accounts only)">
+<input name="email" type="email" placeholder="Work email" required><input name="password" type="password" minlength="8" placeholder="Password" required>
+<button value="in">Sign in</button><button value="up">Create account</button><p id="msg" role="status"></p></form></section>
+<section id="app" hidden><nav id="nav"></nav><h2 id="title"></h2><div id="view"></div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script><script src="app.js"></script></body></html>
