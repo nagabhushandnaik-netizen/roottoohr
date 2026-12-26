@@ -2,6 +2,7 @@ const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const time = t => t ? new Date(t).toLocaleTimeString('en-IN', {timeZone:'Asia/Kolkata', hour:'2-digit', minute:'2-digit'}) : '';
+const worked = rows => { const m = Math.floor(rows.reduce((t,r) => t + (r.out_at ? new Date(r.out_at) - new Date(r.in_at) : 0), 0) / 6e4); return `${Math.floor(m/60)}h ${m%60}m`; };
 let me, staff = [], tab = 'Home';
 const who = ['Employee', r => r.profiles?.name || r.profiles?.email];
 // Karnataka 2027: general holidays plus a few fixed or weekend dates. N = national holiday
@@ -40,7 +41,7 @@ function showHolidays() {
 // cols: what is listed; form: [field, label, type or options]; admin: who may add
 const pages = {
  Home:{},
- Attendance:{t:'attendance', cols:[who,['Date',r=>r.day],['Work type',r=>r.mode||'Not set'],['In',r=>time(r.in_at)],['Out',r=>time(r.out_at)],['Location',r=>r.lat&&`${r.lat.toFixed(4)}, ${r.lng.toFixed(4)}`]]},
+ Attendance:{t:'attendance', cols:[who,['Date',r=>r.day],['Work type',r=>r.mode||'Not set'],['In',r=>time(r.in_at)],['Out',r=>time(r.out_at)],['Hours',r=>r.out_at&&worked([r])],['Location',r=>r.lat&&`${r.lat.toFixed(4)}, ${r.lng.toFixed(4)}`]]},
  Leave:{t:'leaves', cols:[who,['Type',r=>r.type],['From',r=>r.from_date],['To',r=>r.to_date],['Reason',r=>r.reason],['Status',r=>r.status]],
   form:[['type','Leave type',['Casual','Sick','Earned','Comp off']],['from_date','From','date'],['to_date','To','date'],['reason','Reason','text']]},
  Payslips:{t:'payslips', admin:true, cols:[who,['Month',r=>r.month],['Gross ₹',r=>r.gross],['Deductions ₹',r=>r.deductions],['Net ₹',r=>r.net]],
@@ -63,10 +64,9 @@ const done = ({error}) => error ? alert(error.message) : show(tab);
 
 function punchBox(data) {
  const today = new Date().toLocaleDateString('en-CA', {timeZone:'Asia/Kolkata'});
- const mine = data.find(r => r.user_id === me.id && r.day === today);
- if (mine?.out_at) return '<p>You have punched in and out for today.</p>';
- if (mine) return `<p>Punched in at ${time(mine.in_at)} (${esc(mine.mode || 'work type not set')})</p><p><button id="punch">Punch out</button></p>`;
- return `<form><label>Work type<select id="mode">${['Work from office','Work from home','On duty','Client location','Leave'].map(m => `<option>${m}</option>`).join('')}</select></label><button type="button" id="punch">Punch in</button></form>`;
+ const rows = data.filter(r => r.user_id === me.id && r.day === today), mine = rows[0]; // newest first
+ if (mine && !mine.out_at) return `<p>Punched in at ${time(mine.in_at)} (${esc(mine.mode || 'work type not set')})</p><p><button id="punch">Punch out</button></p>`;
+ return `${mine ? `<p>Punched out at ${time(mine.out_at)}. Worked today: ${worked(rows)}</p>` : ''}<form><label>Work type<select id="mode">${['Work from office','Work from home','On duty','Client location','Leave'].map(m => `<option>${m}</option>`).join('')}</select></label><button type="button" id="punch">${mine ? 'Resume work' : 'Punch in'}</button></form>`;
 }
 
 async function show(name) {
@@ -94,13 +94,14 @@ async function show(name) {
   (data.length ? `<div class="scroll"><table><tr>${p.cols.map(c=>`<th>${c[0]}</th>`).join('')}<th></th></tr>${data.map(r=>`<tr>${p.cols.map(c=>`<td>${esc(c[1](r))}</td>`).join('')}<td>${action(r)}</td></tr>`).join('')}</table></div>` : '<p>No records yet.</p>');
 
  $('#add')?.addEventListener('submit', async e => { e.preventDefault(); done(await db.from(p.t).insert(Object.fromEntries(new FormData(e.target)))); });
+ const label = $('#punch')?.textContent;
  $('#mode')?.addEventListener('change', e => {
-  $('#punch').textContent = e.target.value === 'Leave' ? 'Apply for leave' : 'Punch in';
+  $('#punch').textContent = e.target.value === 'Leave' ? 'Apply for leave' : label;
  });
  $('#punch')?.addEventListener('click', e => {
   const mode = $('#mode')?.value;
   if (mode === 'Leave') return show('Leave');
-  if (!mode && !confirm('Punch out for today?')) return;
+  if (!mode && !confirm('Punch out now?')) return;
   e.target.disabled = true;
   const go = async c => done(await db.rpc('punch', {p_lat:c?.latitude ?? null, p_lng:c?.longitude ?? null, p_mode:mode || null}));
   navigator.geolocation.getCurrentPosition(x => go(x.coords), () => go(), {timeout:8000});
@@ -120,7 +121,7 @@ async function show(name) {
 async function showHome() {
  const today = new Date().toLocaleDateString('en-CA', {timeZone:'Asia/Kolkata'});
  const [att, leave, pay, news] = await Promise.all([
-  db.from('attendance').select().eq('user_id', me.id).eq('day', today),
+  db.from('attendance').select().eq('user_id', me.id).eq('day', today).order('id', {ascending:false}),
   db.from('leaves').select('id').eq('status', 'Pending'),
   db.from('payslips').select().eq('user_id', me.id).order('month', {ascending:false}).limit(1),
   db.from('announcements').select().order('id', {ascending:false}).limit(3)]);
@@ -131,7 +132,7 @@ async function showHome() {
  const card = (title, body, go) => `<div class="card"><h3>${title}</h3>${body}<button data-go="${go}">Open ${go.toLowerCase()}</button></div>`;
  $('#title').textContent = `Welcome, ${me.name || me.email}`;
  $('#view').innerHTML = `<div class="cards">
-  ${card('Today', `<b>${a ? time(a.in_at) : 'Not punched in'}</b><p>${a?.out_at ? 'Punched out at ' + time(a.out_at) : a ? 'You are punched in' : 'Start your day from Attendance'}</p>`, 'Attendance')}
+  ${card('Today', `<b>${a ? time(att.data.at(-1).in_at) : 'Not punched in'}</b><p>${a?.out_at ? 'Punched out at ' + time(a.out_at) + ', worked ' + worked(att.data) : a ? 'You are punched in' : 'Start your day from Attendance'}</p>`, 'Attendance')}
   ${card('Pending leave', `<b>${leave.data.length}</b><p>${me.role === 'admin' ? 'Requests waiting for approval' : 'Your requests awaiting approval'}</p>`, 'Leave')}
   ${card('Latest payslip', `<b>${p ? '₹' + Number(p.net).toLocaleString('en-IN') : 'None yet'}</b><p>${p ? 'Net pay for ' + esc(p.month) : 'HR has not added one'}</p>`, 'Payslips')}
   ${card('Upcoming holidays', holidays.filter(h => h.date >= today).slice(0,3).map(h => `<p>${h.date.split('-').reverse().join('-')}: ${h.name}</p>`).join('') || '<p>None listed</p>', 'Holidays')}
