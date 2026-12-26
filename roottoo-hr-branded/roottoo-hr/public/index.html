@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Roottoo HR</title><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#077541">
+<title>Roottoo HR</title><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#ffffff">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&display=swap" rel="stylesheet">
 <style>
 :root{--g:#077541;--y:#f2b61f;--bg:#f3f7f4;--ink:#17211c}
@@ -42,6 +42,29 @@ main{max-width:1280px}header img{background:#fff;border-radius:50%;padding:2px}
 .line{display:grid;grid-template-columns:2fr 1fr;gap:.5rem;margin-bottom:.5rem}
 .sheet{border:1px solid #9bb0a4;padding:1.5rem;margin:1.5rem 0;background:#fff}
 @media print{body *{visibility:hidden}.sheet,.sheet *{visibility:visible}.sheet{position:absolute;left:0;top:0;width:100%;border:0}}
+</style><style>/* light theme */
+:root{--g:#1f8a5b;--y:#cdeedb;--bg:#f7fbf9;--ink:#24332c}
+header{background:#fff;color:var(--g);border-bottom:1px solid #dcebe3}header img{background:none}
+button{border-color:#a9dcc1;color:#12573a}button:hover{background:#b9e6cd}
+#nav{background:#fff;border:1px solid #dcebe3}#nav button{background:none;border:0;color:#3d5248}#nav button:hover{background:#f0f8f4}
+#nav button[aria-current]{background:#dff3e8;color:#12573a}
+.panel{border-top-color:#a9dcc1;box-shadow:0 2px 12px #1f8a5b12}.panel th{background:#eef8f3}
+.next{background:linear-gradient(120deg,#e3f5ec,#eaf4fd);color:var(--ink)}.next b{color:#17704a}
+.card{background:#fbfefd;box-shadow:none}.day.nat{background:#fff5da}
+</style><style>/* polish */
+body{background:linear-gradient(180deg,#eef8f3,#f8fbfd 40%) fixed}
+header{box-shadow:0 2px 10px #1f8a5b14;padding:.6rem 4vw}
+#nav,.panel{box-shadow:0 8px 24px #1f8a5b14}
+#nav button[aria-current]{background:#1f8a5b;color:#fff}
+button{background:#1f8a5b;border-color:#1f8a5b;color:#fff;border-radius:10px}button:hover{background:#17704a}
+nav button,nav button:hover{color:#24332c}
+.card{border:0;border-top:4px solid #1f8a5b;box-shadow:0 6px 18px #24332c12;background:#fff}
+.cards .card:nth-child(2){border-color:#e9a23b;background:#fffaf0}
+.cards .card:nth-child(3){border-color:#3b82c4;background:#f3f9ff}
+.cards .card:nth-child(4){border-color:#d9668b;background:#fff5f8}
+.cards .card:nth-child(5){border-color:#8566c9;background:#f8f5ff}
+.card button{background:#fff;color:#17704a;border:1px solid #a9dcc1}.card button:hover{background:#e3f5ec}
+input,select{border-color:#cfe0d7;border-radius:10px;background:#fff}input:focus,select:focus{outline:2px solid #1f8a5b}
 </style></head><body>
 <header><span class="brand"><img src="icon-192.png" alt="Roottoo Innovation" width="56" height="56">HR</span><button id="out" hidden>Sign out</button></header>
 <main>
