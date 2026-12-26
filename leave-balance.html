@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leave balance</title>
+<style>
+:root{color-scheme:light dark;--bg:#f3f6f5;--card:#fff;--ink:#14302b;--mute:#5b716c;--line:#d5e0dd;--free:#0f7b63;--used:#8aa39d;--wait:#d99a16}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1b19;--card:#172724;--ink:#e6f1ee;--mute:#9db3ae;--line:#2b423e;--free:#3cc7a3;--used:#5d7671;--wait:#f0b63c}}
+body{margin:0;padding:24px 16px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:560px;margin:auto}
+h1{font-size:1.5rem;margin:0}
+p{margin:4px 0 20px;color:var(--mute)}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:12px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+h2{font-size:1rem;margin:0}
+strong{font-size:1.6rem;color:var(--free)}
+.bar{display:flex;height:10px;margin:10px 0;border-radius:5px;overflow:hidden;background:var(--line)}
+.u{background:var(--used)}.w{background:var(--wait)}.f{background:var(--free)}
+small{color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<h1>Leave balance</h1>
+<p id="total"></p>
+<div id="list"></div>
+</main>
+<script>
+// Sample data. Replace with the employee's records from your backend.
+// entitled = this year's quota, carried = brought forward, pending = awaiting approval
+const leaves = [
+  { type: "Earned leave", entitled: 18, carried: 6, used: 7, pending: 2 },
+  { type: "Sick leave",   entitled: 12, carried: 0, used: 3, pending: 0 },
+  { type: "Casual leave", entitled: 8,  carried: 0, used: 5, pending: 1 }
+];
+
+function summary(l) {
+  const total = l.entitled + l.carried;
+  const balance = total - l.used;                    // not yet taken
+  const available = Math.max(balance - l.pending, 0); // can still apply for
+  return { total, balance, available };
+}
+
+let sum = 0;
+for (const l of leaves) {
+  const s = summary(l);
+  sum += s.available;
+  const pct = n => (s.total ? Math.min(n / s.total * 100, 100) : 0) + "%";
+  const el = document.createElement("section");
+  el.innerHTML = `<header><h2></h2><span><strong>${s.available}</strong> days you can avail</span></header>
+    <div class="bar" aria-hidden="true"><i class="u" style="width:${pct(l.used)}"></i><i class="w" style="width:${pct(l.pending)}"></i><i class="f" style="width:${pct(s.available)}"></i></div>
+    <small>Balance ${s.balance} of ${s.total}. Used ${l.used}, pending approval ${l.pending}.</small>`;
+  el.querySelector("h2").textContent = l.type;
+  document.getElementById("list").append(el);
+}
+document.getElementById("total").textContent = `You can still avail ${sum} days across all leave types.`;
+</script>
+</body>
+</html>
