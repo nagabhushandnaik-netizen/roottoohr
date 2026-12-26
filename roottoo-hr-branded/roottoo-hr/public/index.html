@@ -39,6 +39,9 @@ main{max-width:1280px}header img{background:#fff;border-radius:50%;padding:2px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem}
 .card{display:flex;flex-direction:column;align-items:flex-start;border:1px solid #dde6e0;border-radius:14px;padding:1.2rem;box-shadow:0 6px 18px #063d2514}
 .card h3{margin:0 0 .5rem;font-size:1rem;color:var(--g)}.card>b{font-size:1.8rem}.card p{margin:.2rem 0 .6rem}.card button{margin-top:auto}
+.line{display:grid;grid-template-columns:2fr 1fr;gap:.5rem;margin-bottom:.5rem}
+.sheet{border:1px solid #9bb0a4;padding:1.5rem;margin:1.5rem 0;background:#fff}
+@media print{body *{visibility:hidden}.sheet,.sheet *{visibility:visible}.sheet{position:absolute;left:0;top:0;width:100%;border:0}}
 </style></head><body>
 <header><span class="brand"><img src="icon-192.png" alt="Roottoo Innovation" width="56" height="56">HR</span><button id="out" hidden>Sign out</button></header>
 <main>
@@ -52,4 +55,4 @@ main{max-width:1280px}header img{background:#fff;border-radius:50%;padding:2px}
 <section id="app" hidden><nav id="nav"></nav><div class="panel"><h2 id="title"></h2><div id="view"></div></div></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="config.js"></script><script src="app.js"></script></body></html>
+<script src="config.js"></script><script src="payslip.js"></script><script src="app.js"></script></body></html>

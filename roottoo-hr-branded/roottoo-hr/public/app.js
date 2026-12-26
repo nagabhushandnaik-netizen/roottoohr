@@ -67,6 +67,7 @@ async function show(name) {
  [...$('#nav').children].forEach(b => b.toggleAttribute('aria-current', b.textContent === name));
  if (name === 'Holidays') return showHolidays();
  if (name === 'Home') return showHome();
+ if (name === 'Payslips') return showPayslips();
  const join = p.t !== 'profiles' && p.t !== 'announcements';
  let q = db.from(p.t).select(join ? '*, profiles(name,email)' : '*');
  q = p.t === 'profiles' ? q.order('name') : q.order('id', {ascending:false});
